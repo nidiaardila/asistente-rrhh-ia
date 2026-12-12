@@ -1,0 +1,11 @@
+# Reglamento de Licencias Médicas y Accidentes de Trayecto (v2.0)
+
+## Artículo 1. Aviso y Entrega de Licencias Médicas
+Ante una enfermedad común o accidente no laboral, el colaborador debe dar aviso a su jefatura directa y a Recursos Humanos dentro de las primeras 24 horas de iniciada la ausencia.
+- La licencia médica electrónica o el certificado físico debe entregarse en un plazo máximo de 2 días hábiles desde su emisión.
+- El documento debe enviarse al correo licencias@empresa.com o cargarse en el Portal de Colaboradores.
+
+## Artículo 2. Accidentes Laborales y de Trayecto
+En caso de accidente laboral o de trayecto directo hacia o desde la oficina, el colaborador debe acudir de inmediato a la mutualidad asociada.
+- Debe notificar a Prevención de Riesgos y a Recursos Humanos el mismo día del incidente para activar la cobertura y el seguimiento humano.
+- Para consultas urgentes de accidentes o licencias prolongadas mayores a 15 días se escala obligatoriamente a un especialista humano de RRHH.
