@@ -1,0 +1,1 @@
+"""Paquete de la API REST para el asistente de RRHH."""
