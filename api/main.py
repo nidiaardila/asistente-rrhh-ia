@@ -44,4 +44,10 @@ def salud() -> dict:
 @app.post("/consulta", response_model=Respuesta)
 def consultar(datos: Consulta) -> dict:
     rag = obtener_servicio_rag()
-    return rag.consultar(datos.pregunta, k=datos.k)
+    return rag.consultar(datos.pregunta, k=datos.k, session_id=datos.session_id)
+
+
+@app.delete("/sesiones/{session_id}")
+def limpiar_sesion(session_id: str) -> dict:
+    obtener_servicio_rag().limpiar_sesion(session_id)
+    return {"estado": "ok", "mensaje": "Historial de conversación reiniciado."}

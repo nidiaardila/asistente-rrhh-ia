@@ -18,6 +18,12 @@ class Consulta(BaseModel):
         description="Cantidad opcional de fragmentos a recuperar.",
     )
 
+    session_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Identificador opcional de sesión para mantener memoria conversacional.",
+    )
+
     @field_validator("pregunta")
     @classmethod
     def no_solo_espacios(cls, valor: str) -> str:

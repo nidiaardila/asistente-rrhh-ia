@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any
 
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import Runnable, RunnableLambda, RunnablePassthrough
 
@@ -12,6 +13,8 @@ from src.prevencion_prompt_inyection import filtrar_documentos, validar_pregunta
 from src.prompts import PROMPT_RAG, SIN_INFORMACION, VERSION_PROMPT_RAG
 from src.rag_indexer import cargar_vectorstore
 from src.utilidades import extraer_texto, formatear_contexto, fuentes_unicas
+
+MAX_MENSAJES_HISTORIAL = 6  # Guarda los últimos 3 turnos (pregunta + respuesta)
 
 
 class ServicioRAG:
@@ -28,25 +31,35 @@ class ServicioRAG:
         self.k = k
         self.tipo_busqueda = tipo_busqueda
         self.registrar = registrar
+        self.historiales: dict[str, list[Any]] = {}
 
-    def consultar(self, pregunta: str, k: int | None = None) -> dict:
+    def limpiar_sesion(self, session_id: str) -> None:
+        self.historiales.pop(session_id, None)
+
+    def consultar(self, pregunta: str, k: int | None = None, session_id: str | None = None) -> dict:
         tiempos: dict[str, float] = {}
         k_efectivo = k or self.k
 
         with medir(tiempos, "seguridad"):
             validar_pregunta(pregunta)
 
+        historial = list(self.historiales.get(session_id, [])) if session_id else []
+        preguntas_previas = [m.content for m in historial if isinstance(m, HumanMessage)]
+        consulta_busqueda = f"{preguntas_previas[-1]} {pregunta}" if preguntas_previas else pregunta
+
         with medir(tiempos, "busqueda"):
             retriever = self.vector_store.as_retriever(
                 search_type=self.tipo_busqueda,
                 search_kwargs={"k": k_efectivo},
             )
-            documentos = retriever.invoke(pregunta)
+            documentos = retriever.invoke(consulta_busqueda)
 
         with medir(tiempos, "armado_prompt"):
             documentos, descartados = filtrar_documentos(documentos)
             contexto, citas = formatear_contexto(documentos)
-            mensajes = PROMPT_RAG.invoke({"contexto": contexto, "pregunta": pregunta})
+            mensajes = PROMPT_RAG.invoke(
+                {"contexto": contexto, "pregunta": pregunta, "historial": historial}
+            )
 
         mensaje_ia = None
         with medir(tiempos, "generacion"):
@@ -55,6 +68,13 @@ class ServicioRAG:
 
         respuesta = extraer_texto(mensaje_ia.content) if mensaje_ia else SIN_INFORMACION
         tokens, costo = resumir_uso(getattr(mensaje_ia, "usage_metadata", None))
+
+        if session_id:
+            nuevo_historial = historial + [
+                HumanMessage(content=pregunta),
+                AIMessage(content=respuesta),
+            ]
+            self.historiales[session_id] = nuevo_historial[-MAX_MENSAJES_HISTORIAL:]
 
         resultado = {
             "respuesta": respuesta,

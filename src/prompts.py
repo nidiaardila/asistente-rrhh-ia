@@ -1,5 +1,5 @@
 """Prevención de Inyección de Prompts (Capas 1 y 2): roles separados + <contexto>."""
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 VERSION_PROMPT_RAG = "rrhh_rag_v1"
 
@@ -26,6 +26,7 @@ Pregunta del colaborador: {pregunta}"""
 PROMPT_RAG = ChatPromptTemplate.from_messages(
     [
         ("system", SISTEMA_RAG),
+        MessagesPlaceholder(variable_name="historial", optional=True),
         ("human", HUMANO_RAG),
     ]
 )

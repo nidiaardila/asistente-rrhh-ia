@@ -84,3 +84,14 @@ def test_servicio_rag_sin_documentos_devuelve_sin_informacion():
     resultado = servicio.consultar("¿Venden café en la oficina?")
     assert resultado["respuesta"] == SIN_INFORMACION
     assert resultado["fuentes"] == []
+
+def test_servicio_rag_recuerda_historial_por_sesion():
+    docs = [Document(page_content="15 días hábiles de vacaciones.", metadata={"fuente": "vacaciones.txt"})]
+    servicio = ServicioRAG(vector_store=VectorStoreSimulado(docs), modelo=ModeloSimulado(), registrar=False)
+
+    servicio.consultar("¿Cuántos días de vacaciones tengo?", session_id="s1")
+    servicio.consultar("¿Y con cuánta anticipación las pido?", session_id="s1")
+
+    assert len(servicio.historiales["s1"]) == 4
+    servicio.limpiar_sesion("s1")
+    assert "s1" not in servicio.historiales
