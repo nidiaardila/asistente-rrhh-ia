@@ -1,8 +1,9 @@
 """Manejadores de error unificados en formato JSON para la API."""
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.config import ConfiguracionError
 from src.prevencion_prompt_inyection import IntentoDeInyeccionError
@@ -35,8 +36,8 @@ def registrar(app: FastAPI) -> None:
     async def manejar_config(_: Request, exc: ConfiguracionError) -> JSONResponse:
         return _respuesta_error(503, "configuracion_incompleta", str(exc))
 
-    @app.exception_handler(HTTPException)
-    async def manejar_http(_: Request, exc: HTTPException) -> JSONResponse:
+    @app.exception_handler(StarletteHTTPException)
+    async def manejar_http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         codigos = {404: "no_encontrado", 405: "metodo_no_permitido"}
         codigo = codigos.get(exc.status_code, "error_http")
         return _respuesta_error(exc.status_code, codigo, str(exc.detail))
