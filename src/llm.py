@@ -8,8 +8,7 @@ from src import config
 @lru_cache(maxsize=1)
 def obtener_modelo_chat() -> ChatGoogleGenerativeAI:
     config.verificar_api_key()
-    return ChatGoogleGenerativeAI(model=config.MODELO_CHAT)
-
+    return ChatGoogleGenerativeAI(model=config.MODELO_CHAT, timeout=25, max_retries=1)
 
 @lru_cache(maxsize=1)
 def obtener_embeddings() -> GoogleGenerativeAIEmbeddings:

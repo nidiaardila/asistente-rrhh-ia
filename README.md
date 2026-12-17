@@ -75,4 +75,4 @@ python -m pytest -v
 
 ## Video demostrativo
 
-- [Enlace al video demostrativo (máx. 5 min)](PENDIENTE_ENLACE_VIDEO)
+- [Enlace al video demostrativo](https://youtu.be/IXdJP-9sMYw)
